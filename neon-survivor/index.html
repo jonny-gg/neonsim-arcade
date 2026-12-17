@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Survivor: Overdrive — NeonSim Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050712'/%3E%3Cpolygon points='32,10 52,48 32,39 12,48' fill='%2300f5ff' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='31' r='5' fill='%23ff2bd6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="game-page">
+  <canvas id="game-canvas" aria-label="Neon Survivor: Overdrive Action Arena"></canvas>
+
+  <!-- Live Interactive HUD (hidden in ?capture=1 mode) -->
+  <div id="hud-layer" class="hud-layer ui-layer hidden">
+    <div class="hud-top">
+      <div class="hud-panel hud-left">
+        <div class="bar-row">
+          <div class="bar-header">
+            <span>CORE HP</span>
+            <strong id="hud-hp-text">100 / 100</strong>
+          </div>
+          <div class="meter-track">
+            <div id="hud-hp-fill" class="meter-fill hp"></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header">
+            <span>NEON DASH [SPACE / RMB]</span>
+            <strong id="hud-dash-text">READY</strong>
+          </div>
+          <div class="meter-track compact">
+            <div id="hud-dash-fill" class="meter-fill dash"></div>
+          </div>
+        </div>
+        <div id="hud-upgrade-chips" class="upgrade-chips"></div>
+      </div>
+
+      <div class="hud-panel hud-right">
+        <div class="score-row">
+          <span class="score-label">RUN SCORE</span>
+          <span id="hud-run-score" class="score-value">0</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">CAREER TOTAL</span>
+          <span id="hud-career-score" class="career-value">0</span>
+        </div>
+        <div class="hud-substats">
+          <span id="hud-rank-pill" class="rank-pill">ROOKIE</span>
+          <span id="hud-combo-pill" class="stat-pill combo">COMBO x1</span>
+          <span id="hud-kills-pill" class="stat-pill">KILLS 0</span>
+          <span id="hud-wave-pill" class="stat-pill">W1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="xp-wrap">
+        <span id="hud-level-badge" class="lv-badge">LV 1</span>
+        <div class="xp-track">
+          <div id="hud-xp-fill" class="xp-fill"></div>
+        </div>
+        <span id="hud-xp-text" class="xp-text">0 / 45 XP</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-autofire" type="button" class="hud-btn" title="Toggle Auto-Fire (F)">🔫 Auto-Fire [F]</button>
+        <button id="btn-bot" type="button" class="hud-btn" title="Toggle AI Autopilot (B)">🤖 AI Bot [B]</button>
+        <button id="btn-pause" type="button" class="hud-btn" title="Pause Game (P)">⏸ Pause [P]</button>
+        <button id="btn-mute" type="button" class="hud-btn" title="Mute/Unmute Audio (M)">🔊 Sound [M]</button>
+        <button id="btn-restart" type="button" class="hud-btn" title="Restart Run (R)">↻ Restart [R]</button>
+        <a id="btn-hub" class="hud-btn" href="../index.html">← Hub</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Screen Overlay -->
+  <div id="start-overlay" class="overlay-backdrop ui-layer">
+    <div class="modal-card">
+      <div class="title-header">
+        <span class="title-eyebrow">NEONSIM ACTION ROGUELITE</span>
+        <h1 class="game-title">NEON SURVIVOR: OVERDRIVE</h1>
+        <p class="game-subtitle">Slay neon monster waves, evolve overdrive weapons, defeat bosses &amp; stack career score!</p>
+      </div>
+
+      <div class="career-strip">
+        <div class="career-box gold">
+          <span class="career-box-label">CAREER TOTAL SCORE</span>
+          <span id="start-total-score" class="career-box-val">0</span>
+          <span id="start-rank-label" class="career-box-sub">RANK: ROOKIE</span>
+        </div>
+        <div class="career-box cyan">
+          <span class="career-box-label">BEST RUN</span>
+          <span id="start-best-score" class="career-box-val">0</span>
+          <span id="start-best-level" class="career-box-sub">BEST LV 1</span>
+        </div>
+        <div class="career-box">
+          <span class="career-box-label">LIFETIME KILLS</span>
+          <span id="start-total-kills" class="career-box-val">0</span>
+          <span id="start-runs-played" class="career-box-sub">0 RUNS</span>
+        </div>
+        <div class="career-box gold">
+          <span class="career-box-label">ARMORY POINTS</span>
+          <span id="start-spendable-points" class="career-box-val">0</span>
+          <span class="career-box-sub">PERMANENT BOOSTS</span>
+        </div>
+      </div>
+
+      <div class="rank-progress-wrap">
+        <div class="rank-progress-top">
+          <span id="start-rank-current">RANK: ROOKIE</span>
+          <span id="start-rank-next">2,500 pts to HUNTER</span>
+        </div>
+        <div class="rank-bar-track">
+          <div id="start-rank-fill" class="rank-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="armory-section">
+        <div class="section-heading">
+          <h3>⚙ PERMANENT META ARMORY</h3>
+          <span id="start-armory-pts" class="points-badge">0 PTS AVAILABLE</span>
+        </div>
+        <div id="start-armory-grid" class="armory-grid"></div>
+      </div>
+
+      <div class="controls-strip">
+        <span class="ctrl-item"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span>
+        <span class="ctrl-item"><kbd>Mouse</kbd> Aim</span>
+        <span class="ctrl-item"><kbd>LMB</kbd> / <kbd>F</kbd> Shoot</span>
+        <span class="ctrl-item"><kbd>RMB</kbd> / <kbd>Space</kbd> Dash</span>
+        <span class="ctrl-item"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Upgrade</span>
+        <span class="ctrl-item"><kbd>P</kbd> Pause</span>
+      </div>
+
+      <div class="cta-row">
+        <button id="btn-play-start" type="button" class="cta-btn primary">▶ PLAY NOW</button>
+        <button id="btn-ai-demo" type="button" class="cta-btn secondary">🤖 WATCH AI AUTOPILOT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level-Up 3-Choice Card Modal -->
+  <div id="levelup-overlay" class="overlay-backdrop ui-layer hidden">
+    <div class="modal-card levelup-modal">
+      <div class="title-header">
+        <span id="levelup-eyebrow" class="title-eyebrow">⚡ OVERDRIVE EVOLUTION</span>
+        <h2 id="levelup-title" class="game-title">LEVEL UP! — LV 2</h2>
+        <p class="game-subtitle">Pick 1 weapon or core upgrade — Click a card or press <strong>1</strong>, <strong>2</strong>, or <strong>3</strong></p>
+      </div>
+      <div id="levelup-cards" class="levelup-cards"></div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-overlay" class="overlay-backdrop ui-layer hidden">
+    <div class="modal-card compact">
+      <div class="title-header">
+        <span class="title-eyebrow">SIMULATION PAUSED</span>
+        <h2 class="game-title">PAUSED</h2>
+        <p class="game-subtitle">Catch your breath — the neon swarm awaits.</p>
+      </div>
+      <div class="controls-strip">
+        <span class="ctrl-item"><kbd>WASD</kbd> Move</span>
+        <span class="ctrl-item"><kbd>LMB</kbd>/<kbd>F</kbd> Fire</span>
+        <span class="ctrl-item"><kbd>Space</kbd>/<kbd>RMB</kbd> Dash</span>
+        <span class="ctrl-item"><kbd>B</kbd> AI Bot</span>
+      </div>
+      <div class="cta-row">
+        <button id="btn-resume" type="button" class="cta-btn primary">▶ RESUME</button>
+        <button id="btn-pause-restart" type="button" class="cta-btn secondary">↻ RESTART</button>
+        <button id="btn-pause-title" type="button" class="cta-btn secondary">🏠 TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Summary & Meta Armory Modal -->
+  <div id="gameover-overlay" class="overlay-backdrop ui-layer hidden">
+    <div class="modal-card">
+      <div class="title-header">
+        <span id="gameover-record-badge" class="new-record-badge hidden">🏆 NEW PERSONAL BEST!</span>
+        <h2 class="game-title">RUN COMPLETE</h2>
+        <p id="gameover-subtitle" class="game-subtitle">Core overloaded — your earned score has been banked to your Career Total!</p>
+      </div>
+
+      <div class="gameover-hero">
+        <div class="gameover-score-block">
+          <span class="career-box-label">RUN SCORE EARNED</span>
+          <span id="go-run-score" class="gameover-run-score">0</span>
+          <span id="go-added-text" class="gameover-added-pill">+0 ADDED TO CAREER TOTAL</span>
+        </div>
+        <div class="gameover-career-block">
+          <span class="career-box-label">TOTAL CAREER SCORE</span>
+          <span id="go-career-total" class="gameover-career-total">0</span>
+          <span id="go-rank-pill" class="rank-pill">ROOKIE</span>
+        </div>
+      </div>
+
+      <div class="career-strip">
+        <div class="career-box cyan">
+          <span class="career-box-label">LEVEL REACHED</span>
+          <span id="go-level" class="career-box-val">LV 1</span>
+          <span id="go-time" class="career-box-sub">0.0s</span>
+        </div>
+        <div class="career-box">
+          <span class="career-box-label">MONSTERS SLAIN</span>
+          <span id="go-kills" class="career-box-val">0</span>
+          <span id="go-bosses" class="career-box-sub">0 BOSSES</span>
+        </div>
+        <div class="career-box">
+          <span class="career-box-label">MAX COMBO</span>
+          <span id="go-combo" class="career-box-val">x1</span>
+          <span id="go-best-score" class="career-box-sub">BEST: 0</span>
+        </div>
+        <div class="career-box gold">
+          <span class="career-box-label">ARMORY POINTS</span>
+          <span id="go-spendable" class="career-box-val">0</span>
+          <span class="career-box-sub">READY TO SPEND</span>
+        </div>
+      </div>
+
+      <div class="armory-section">
+        <div class="section-heading">
+          <h3>⚙ SPEND POINTS — PERMANENT ARMORY</h3>
+          <span id="go-armory-pts" class="points-badge">0 PTS AVAILABLE</span>
+        </div>
+        <div id="go-armory-grid" class="armory-grid"></div>
+      </div>
+
+      <div class="cta-row">
+        <button id="btn-play-again" type="button" class="cta-btn primary">▶ PLAY AGAIN</button>
+        <button id="btn-go-title" type="button" class="cta-btn secondary">🏠 TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

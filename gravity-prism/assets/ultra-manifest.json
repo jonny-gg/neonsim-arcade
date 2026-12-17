@@ -1,0 +1,65 @@
+{
+  "episodeId": "idea01-gravity-prism",
+  "gameId": "gravity-prism",
+  "gameName": "Neon Prism Breaker — Google AI Ultra Edition",
+  "accountEmail": "guojonny89@gmail.com",
+  "assets": {
+    "nanoBanana": {
+      "backdrop": "./assets/nano-banana-bg.jpg",
+      "coreSprite": "./assets/core-sprite.jpg",
+      "bumperSprite": "./assets/bumper-sprite.jpg"
+    },
+    "flowMusic": {
+      "title": "Neon Orbs",
+      "model": "Google Flow Music (Lyria 4)",
+      "bpm": 124,
+      "audio": "./assets/lyria4-bgm.mp3",
+      "sessionUrl": "https://www.flowmusic.app/session/1e9bdc93-060a-4981-9d31-a673b35b2ab5"
+    },
+    "flowVeo": {
+      "model": "Google Flow (Veo 3.1)",
+      "durationSec": 4.02,
+      "video": "./assets/veo-intro.mp4",
+      "projectUrl": "https://flow.google.com/project/b823632d-eb73-41a7-93f9-4aac729e2231/chat/d4725378-f3bd-4c4e-b667-8957020aac3b"
+    },
+    "pillowfort": {
+      "title": "Neon Prism Cascade",
+      "url": "https://labs.google.com/pillowfort/game/fe89e385-5650-4f27-a0d6-51d345be1836",
+      "preview": "./assets/pillowfort-card.jpg"
+    },
+    "projectGenie": {
+      "title": "Neon Prism Breaker 3D World",
+      "url": "https://labs.google/fx/projectgenie/zh/tools/projectgenie/vg?model=a&experienceId=f03d5544-c031-4a55-b3b1-6b42956f8e8a",
+      "preview": "./assets/genie-card.jpg"
+    },
+    "notebooklm": {
+      "url": "https://notebook.google.com/notebook/46b0fa2b-de62-4c70-9089-c65e31ed50aa",
+      "modifiers": [
+        {
+          "id": "triSplitters",
+          "name": "×3 Tri-Splitters",
+          "short": "×3 Gates · 81 Orbs",
+          "desc": "NotebookLM Rule #1: Upgrades ×2 portals to ×3 Tri-Splitters (-25% width) and raises max orb cap from 64 to 81."
+        },
+        {
+          "id": "gravityFlip",
+          "name": "124 BPM Gravity Flip",
+          "short": "Beat-Synced Flip",
+          "desc": "NotebookLM Rule #2: Inverts vertical gravity every 4th beat (1.94s bar drop) synced to Lyria 4's 124 BPM tempo."
+        },
+        {
+          "id": "hyperOverclock",
+          "name": "Hyper Overclock",
+          "short": "+8% Speed / Shield",
+          "desc": "NotebookLM Rule #3: Boosts orb velocity & restitution +8% each time a Mega Prism Core shield shatters."
+        },
+        {
+          "id": "laserVortex",
+          "name": "Laser Vortex",
+          "short": "Orbital Slingshot",
+          "desc": "NotebookLM Rule #4: Radial orbital field around the Core slingshots orbs and chains lightning arcs between nearby orbs."
+        }
+      ]
+    }
+  }
+}

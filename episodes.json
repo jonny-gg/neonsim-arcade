@@ -1,0 +1,66 @@
+{
+  "arcadeName": "NeonSim Arcade",
+  "updatedAt": "2026-12-17T11:06:26.475Z",
+  "episodes": [
+    {
+      "episodeId": "ep04-20261217",
+      "gameId": "territory-clash",
+      "gameName": "Pixel Territory Clash",
+      "seed": 202612174,
+      "title": "Watch 4 Autonomous Neon Armies Fight Until Only One Color Remains ⚔️",
+      "durationSec": 52,
+      "playPath": "./territory-clash/index.html?seed=202612174",
+      "youtubeUrl": "https://youtu.be/APcBy7dkvrg",
+      "shortsUrl": "https://youtube.com/shorts/B2mvlVfE0Fw",
+      "publishedAt": "2026-12-17T11:06:26.475Z"
+    },
+    {
+      "episodeId": "idea01-gravity-prism",
+      "gameId": "gravity-prism",
+      "gameName": "Neon Prism Breaker (Ultra Edition)",
+      "seed": 20261216,
+      "title": "1 Orb → 64 Laser Orbs! Neon Prism Breaker (Google AI Ultra Edition)",
+      "durationSec": 48,
+      "playPath": "./gravity-prism/index.html?seed=20261216",
+      "youtubeUrl": "https://youtu.be/-XeyQwhc4YA",
+      "shortsUrl": "https://youtube.com/shorts/eFTGG5fDsjE",
+      "publishedAt": "2026-12-17T05:03:29.343Z"
+    },
+    {
+      "episodeId": "ep03-20261216",
+      "gameId": "territory-clash",
+      "gameName": "Pixel Territory Clash",
+      "seed": 202612163,
+      "title": "Neon Territory Clash: 4 AI Factions Battle for Total Arena Control! ⚔️",
+      "durationSec": 52,
+      "playPath": "./territory-clash/index.html?seed=202612163",
+      "youtubeUrl": "https://youtu.be/_aaUwFoU0BU",
+      "shortsUrl": "https://youtube.com/shorts/L_QfTQFLLSQ",
+      "publishedAt": "2026-12-16T11:18:06.318Z"
+    },
+    {
+      "episodeId": "ep02",
+      "gameId": "neon-survivor",
+      "gameName": "Neon Survivor: Overdrive",
+      "seed": 202603,
+      "title": "Neon Survivor Overdrive: Lv.1 to Lv.9 Boss Rush",
+      "durationSec": 48,
+      "playPath": "./neon-survivor/index.html?seed=202603",
+      "youtubeUrl": "https://youtu.be/gKeRI43zRCI",
+      "shortsUrl": "https://youtube.com/shorts/AcwTgclNrSU",
+      "publishedAt": "2026-12-16T02:40:40.872Z"
+    },
+    {
+      "episodeId": "ep01",
+      "gameId": "bounce-melody",
+      "gameName": "Neon Bounce Melody",
+      "seed": 202601,
+      "title": "Bouncing Ball Physics Plays an Original Synthwave Track",
+      "durationSec": 48,
+      "playPath": "./bounce-melody/index.html?seed=202601",
+      "youtubeUrl": "https://youtu.be/q4ZktQJBh4E",
+      "shortsUrl": "https://youtube.com/shorts/E18-6hUABu4",
+      "publishedAt": "2026-12-15T14:56:45.685Z"
+    }
+  ]
+}

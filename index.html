@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeonSim Arcade — Playable Physics &amp; Musical Mini-Games</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050712'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2300f5ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ff2bd6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./shared/styles.css" />
+  <style>
+    body.hub-page {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(0, 245, 255, 0.14), transparent 46%),
+        radial-gradient(circle at 82% 76%, rgba(255, 43, 214, 0.14), transparent 48%),
+        linear-gradient(180deg, #070b1e 0%, #040610 100%);
+      position: relative;
+    }
+
+    body.hub-page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(110, 155, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 155, 255, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0.85), transparent 85%);
+    }
+
+    .hub-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 44px 22px 64px;
+    }
+
+    .hub-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hub-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid rgba(0, 245, 255, 0.34);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .hub-title {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 6vw, 56px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      background: linear-gradient(120deg, #ffffff 15%, #7ff8ff 52%, #ff7ae6 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hub-subtitle {
+      margin: 0 auto;
+      max-width: 640px;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-dim);
+    }
+
+    .seed-bar {
+      margin: 28px auto 0;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(9, 15, 34, 0.78);
+      border: 1px solid rgba(130, 175, 255, 0.24);
+      backdrop-filter: blur(10px);
+    }
+
+    .seed-bar label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .seed-input {
+      width: 132px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 245, 255, 0.36);
+      background: rgba(4, 8, 20, 0.85);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .seed-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.26);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid rgba(130, 175, 255, 0.24);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 245, 255, 0.55);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 32px rgba(0, 245, 255, 0.16);
+    }
+
+    .game-card.magenta:hover {
+      border-color: rgba(255, 43, 214, 0.6);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62), 0 0 32px rgba(255, 43, 214, 0.18);
+    }
+
+    .card-preview {
+      position: relative;
+      height: 210px;
+      background: radial-gradient(circle at 50% 50%, #10193c 0%, #050816 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-preview canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(5, 9, 22, 0.8);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .game-card.magenta .card-pill {
+      border-color: rgba(255, 43, 214, 0.5);
+      color: #ff8be8;
+    }
+
+    .card-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-dim);
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #d7e5ff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .play-cta {
+      flex: 1;
+      text-align: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #040814;
+      background: linear-gradient(135deg, #00f5ff 0%, #58f0ff 50%, #94ffdf 100%);
+      border: none;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 245, 255, 0.3);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .play-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(0, 245, 255, 0.45);
+    }
+
+    .game-card.magenta .play-cta {
+      background: linear-gradient(135deg, #ff2bd6 0%, #ff7a59 55%, #ffb800 100%);
+      box-shadow: 0 8px 24px rgba(255, 43, 214, 0.32);
+    }
+
+    .game-card.magenta .play-cta:hover {
+      box-shadow: 0 10px 30px rgba(255, 43, 214, 0.48);
+    }
+
+    .hub-footer {
+      margin-top: 46px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hub-footer strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body class="hub-page">
+  <main class="hub-container">
+    <header class="hub-header">
+      <div class="hub-badge">✦ @NeonSimArcade • Interactive Simulation Hub</div>
+      <h1 class="hub-title">NeonSim Arcade</h1>
+      <p class="hub-subtitle">
+        Satisfying deterministic physics loops, musical synthwave simulations, and neon grid battles.
+        Play live in your browser with real-time Web Audio synthesis — or enter a video seed to replay any episode frame-for-frame.
+      </p>
+
+      <div class="seed-bar">
+        <label for="seed-input">Episode Seed</label>
+        <input id="seed-input" class="seed-input" type="number" value="202601" min="1" max="99999999" />
+        <button id="roll-seed-btn" type="button" class="ns-btn primary">🎲 Roll Seed</button>
+      </div>
+    </header>
+
+    <section class="games-grid" aria-label="Playable Mini-Games">
+      <article class="game-card" style="border-color: rgba(0, 245, 255, 0.55);">
+        <div class="card-preview">
+          <canvas id="preview-prism" width="480" height="210" aria-hidden="true"></canvas>
+          <span class="card-pill" style="border-color: rgba(255,184,0,0.65); color: #ffe07d;">✦ GOOGLE AI ULTRA 6/6 EDITION</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Neon Prism Breaker</h2>
+          <p class="card-desc">
+            Powered inside the game by all 6 Google AI Ultra tools: <strong>Nano Banana 3</strong> 3D crystalline core &amp; hex bumpers,
+            beat-reactive <strong>Lyria 4 "Neon Orbs"</strong> soundtrack, <strong>Veo 3.1</strong> intro/shatter cutscene,
+            4 live <strong>NotebookLM</strong> physics modifiers, and 1-click portals to <strong>Pillowfort</strong> &amp; <strong>Project Genie 3D</strong>!
+          </p>
+          <div class="tag-row">
+            <span class="tag">Nano Banana 3 Art</span>
+            <span class="tag">Lyria 4 Beat-Sync</span>
+            <span class="tag">Veo 3.1 Cutscene</span>
+            <span class="tag">NotebookLM 4 Mods</span>
+          </div>
+          <div class="card-actions">
+            <a id="play-prism" class="play-cta" href="./gravity-prism/index.html">▶ Play Ultra Edition</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card" style="border-color: rgba(0, 255, 157, 0.45);">
+        <div class="card-preview">
+          <canvas id="preview-survivor" width="480" height="210" aria-hidden="true"></canvas>
+          <span class="card-pill" style="border-color: rgba(0,255,157,0.5); color: #7dffcb;">NEW • Mouse + Keyboard RPG</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Neon Survivor: Overdrive</h2>
+          <p class="card-desc">
+            Move with WASD/Arrows, aim &amp; fire with your mouse, dash through monster swarms, defeat Neon Core Bosses,
+            pick 1-of-3 Roguelite Level-Up cards, and accumulate permanent Career Score to unlock lasting powerups!
+          </p>
+          <div class="tag-row">
+            <span class="tag">WASD + Mouse Aim</span>
+            <span class="tag">Level-Up Cards</span>
+            <span class="tag">Boss Waves</span>
+            <span class="tag">Persistent Score</span>
+          </div>
+          <div class="card-actions">
+            <a id="play-survivor" class="play-cta" href="./neon-survivor/index.html">▶ Play Neon Survivor</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <div class="card-preview">
+          <canvas id="preview-bounce" width="480" height="210" aria-hidden="true"></canvas>
+          <span class="card-pill">Physics • Musical Synth</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Neon Bounce Melody</h2>
+          <p class="card-desc">
+            A glowing physics orb accelerates inside 7 rotating, shrinking concentric neon rings.
+            Every impact bursts sparks and triggers the next note in an A-minor synthwave melody — shatter every ring to trigger the final breakout fanfare.
+          </p>
+          <div class="tag-row">
+            <span class="tag">7 Neon Rings</span>
+            <span class="tag">WebAudio Synth</span>
+            <span class="tag">Click to Impulse</span>
+            <span class="tag">100% Deterministic</span>
+          </div>
+          <div class="card-actions">
+            <a id="play-bounce" class="play-cta" href="./bounce-melody/index.html">▶ Play Bounce Melody</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="game-card magenta">
+        <div class="card-preview">
+          <canvas id="preview-territory" width="480" height="210" aria-hidden="true"></canvas>
+          <span class="card-pill">4-Faction Battle • Overdrive</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Pixel Territory Clash</h2>
+          <p class="card-desc">
+            Cyan, Magenta, Amber, and Emerald battle across a crisp neon grid using bouncing corner plasma cannons.
+            Claim Overdrive, Mega Nova, and Hyper powerups before the late-game Overdrive Surge decides the ultimate winner.
+          </p>
+          <div class="tag-row">
+            <span class="tag">4 Neon Factions</span>
+            <span class="tag">Live Territory Bar</span>
+            <span class="tag">Click to Drop Powerup</span>
+            <span class="tag">Overdrive Surge</span>
+          </div>
+          <div class="card-actions">
+            <a id="play-territory" class="play-cta" href="./territory-clash/index.html">▶ Play Territory Clash</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="episodes-section" style="margin-top:34px;display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:20px;color:#e6f4ff;letter-spacing:-0.01em;">🎬 Latest YouTube Episodes — Play Exact Seed</h2>
+        <span style="font-size:12px;color:#8aa4d6;">Updated Daily</span>
+      </div>
+      <div id="episodes-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;"></div>
+    </section>
+
+    <footer class="hub-footer">
+      <div><strong>Controls:</strong> Click canvas to interact &amp; unlock live synth audio • <strong>Space</strong> Pause • <strong>R</strong> Restart • <strong>M</strong> Mute</div>
+      <div>Built with pure HTML5 Canvas &amp; Web Audio API • Powered by <strong>NeonSim Arcade</strong></div>
+    </footer>
+  </main>
+
+  <script type="module">
+    const seedInput = document.getElementById('seed-input');
+    const rollBtn = document.getElementById('roll-seed-btn');
+    const playPrism = document.getElementById('play-prism');
+    const playSurvivor = document.getElementById('play-survivor');
+    const playBounce = document.getElementById('play-bounce');
+    const playTerritory = document.getElementById('play-territory');
+
+    function syncLinks() {
+      const raw = Number(seedInput.value);
+      const query = Number.isFinite(raw) && raw > 0 ? `?seed=${Math.floor(raw)}` : '';
+      if (playPrism) playPrism.href = `./gravity-prism/index.html${query}`;
+      if (playSurvivor) playSurvivor.href = `./neon-survivor/index.html${query}`;
+      playBounce.href = `./bounce-melody/index.html${query}`;
+      playTerritory.href = `./territory-clash/index.html${query}`;
+    }
+
+    seedInput.addEventListener('input', syncLinks);
+    rollBtn.addEventListener('click', () => {
+      seedInput.value = String(Math.floor(100000 + Math.random() * 899999));
+      syncLinks();
+    });
+    syncLinks();
+
+    // Lightweight animated live previews on the hub cards (Prism Breaker uses real Nano Banana 3 sprites!)
+    const prismCanvas = document.getElementById('preview-prism');
+    const pCtx = prismCanvas ? prismCanvas.getContext('2d') : null;
+    const prismBgImg = new Image();
+    prismBgImg.src = './gravity-prism/assets/nano-banana-bg.jpg';
+    const prismCoreImg = new Image();
+    prismCoreImg.src = './gravity-prism/assets/core-sprite.jpg';
+    const prismBumperImg = new Image();
+    prismBumperImg.src = './gravity-prism/assets/bumper-sprite.jpg';
+    const survCanvas = document.getElementById('preview-survivor');
+    const sCtx = survCanvas ? survCanvas.getContext('2d') : null;
+    const bounceCanvas = document.getElementById('preview-bounce');
+    const bCtx = bounceCanvas.getContext('2d');
+    const terrCanvas = document.getElementById('preview-territory');
+    const tCtx = terrCanvas.getContext('2d');
+
+    const ringColors = ['#00f5ff', '#ff2bd6', '#8b5cf6', '#ffb800', '#10f9a0'];
+    const factionColors = ['#00f5ff', '#ff2bd6', '#ffb800', '#10f9a0'];
+    const factionFills = ['#084f68', '#611054', '#664800', '#09593b'];
+
+    function drawPreviews(nowMs) {
+      const t = nowMs / 1000;
+
+      // Preview -1: Neon Prism Breaker using actual Nano Banana 3 chamber backdrop + Core & Hex Bumper sprites
+      if (pCtx) {
+        pCtx.fillStyle = '#060a1b';
+        pCtx.fillRect(0, 0, 480, 210);
+        if (prismBgImg.complete && prismBgImg.naturalWidth > 0) {
+          pCtx.save();
+          pCtx.globalAlpha = 0.32;
+          pCtx.drawImage(prismBgImg, 0, 0, 480, 210);
+          pCtx.restore();
+        }
+        // Rotating Nano Banana 3 hex bumpers
+        const hexes = [[145, 62, '#00f5ff'], [240, 52, '#ff2bd6'], [335, 62, '#ffb800'], [190, 112, '#8b5cf6'], [290, 112, '#10f9a0']];
+        hexes.forEach(([hx, hy, col], i) => {
+          pCtx.save();
+          pCtx.translate(hx, hy);
+          pCtx.rotate(t * (i % 2 === 0 ? 0.9 : -0.9) + i);
+          if (prismBumperImg.complete && prismBumperImg.naturalWidth > 0) {
+            pCtx.globalCompositeOperation = 'lighter';
+            pCtx.drawImage(prismBumperImg, -17, -17, 34, 34);
+          } else {
+            pCtx.beginPath();
+            for (let s = 0; s < 6; s++) {
+              const a = (s * Math.PI) / 3;
+              const x = Math.cos(a) * 14;
+              const y = Math.sin(a) * 14;
+              if (s === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y);
+            }
+            pCtx.closePath();
+            pCtx.strokeStyle = col;
+            pCtx.lineWidth = 2;
+            pCtx.stroke();
+          }
+          pCtx.restore();
+        });
+        // Moving ×2 Prism Gate
+        const gxPos = 240 + Math.sin(t * 1.5) * 85;
+        pCtx.save();
+        pCtx.strokeStyle = '#00f5ff';
+        pCtx.lineWidth = 2.5;
+        pCtx.shadowColor = '#00f5ff';
+        pCtx.shadowBlur = 12;
+        pCtx.strokeRect(gxPos - 34, 78, 68, 18);
+        pCtx.fillStyle = '#ffffff';
+        pCtx.font = '800 11px monospace';
+        pCtx.textAlign = 'center';
+        pCtx.textBaseline = 'middle';
+        pCtx.fillText('×2 PRISM', gxPos, 87);
+        pCtx.restore();
+        // Mega Core + Nano Banana 3 Core Sprite
+        for (let r = 0; r < 3; r++) {
+          pCtx.save();
+          pCtx.translate(240, 168);
+          pCtx.rotate(t * (r % 2 === 0 ? 0.7 : -0.9));
+          pCtx.beginPath();
+          for (let s = 0; s < 6; s++) {
+            const a = (s * Math.PI) / 3;
+            const rad = 18 + r * 9;
+            if (s === 0) pCtx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else pCtx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          pCtx.closePath();
+          pCtx.strokeStyle = ringColors[r];
+          pCtx.lineWidth = 2.2;
+          pCtx.shadowColor = ringColors[r];
+          pCtx.shadowBlur = 12;
+          pCtx.stroke();
+          pCtx.restore();
+        }
+        if (prismCoreImg.complete && prismCoreImg.naturalWidth > 0) {
+          pCtx.save();
+          pCtx.translate(240, 168);
+          pCtx.rotate(-t * 0.75);
+          pCtx.globalCompositeOperation = 'screen';
+          pCtx.drawImage(prismCoreImg, -26, -26, 52, 52);
+          pCtx.restore();
+        }
+        // Cascading laser orbs + laser arcs
+        for (let o = 0; o < 10; o++) {
+          const ox = 110 + ((o * 37 + t * (70 + o * 9)) % 260);
+          const oy = 32 + Math.abs(Math.sin(t * (1.8 + o * 0.22) + o)) * 124;
+          const col = ringColors[o % ringColors.length];
+          if (o % 3 === 0) {
+            pCtx.strokeStyle = col;
+            pCtx.globalAlpha = 0.5;
+            pCtx.lineWidth = 1.6;
+            pCtx.beginPath();
+            pCtx.moveTo(ox, oy);
+            pCtx.lineTo(240, 168);
+            pCtx.stroke();
+            pCtx.globalAlpha = 1;
+          }
+          pCtx.beginPath();
+          pCtx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+          pCtx.fillStyle = col;
+          pCtx.shadowColor = col;
+          pCtx.shadowBlur = 10;
+          pCtx.fill();
+        }
+        pCtx.shadowBlur = 0;
+      }
+
+      // Preview 0: Neon Survivor ship + orbiting blades + monsters + bolts
+      if (sCtx) {
+        sCtx.fillStyle = '#060a1b';
+        sCtx.fillRect(0, 0, 480, 210);
+        const px = 210 + Math.cos(t * 1.4) * 34;
+        const py = 108 + Math.sin(t * 1.8) * 20;
+        // Orbit ring & 3 emerald blades
+        sCtx.strokeStyle = 'rgba(0,245,255,0.22)';
+        sCtx.lineWidth = 1.5;
+        sCtx.beginPath();
+        sCtx.arc(px, py, 36, 0, Math.PI * 2);
+        sCtx.stroke();
+        for (let b = 0; b < 3; b++) {
+          const ang = t * 4.2 + (b * Math.PI * 2) / 3;
+          const bx = px + Math.cos(ang) * 36;
+          const by = py + Math.sin(ang) * 36;
+          sCtx.fillStyle = '#10f9a0';
+          sCtx.shadowColor = '#10f9a0';
+          sCtx.shadowBlur = 10;
+          sCtx.beginPath();
+          sCtx.arc(bx, by, 4.5, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+        // Spread shots rightward
+        for (let s = -1; s <= 1; s++) {
+          const prog = ((t * 2.8 + (s + 1) * 0.25) % 1);
+          const lx = px + 14 + prog * 180;
+          const ly = py + s * prog * 48;
+          sCtx.strokeStyle = '#00f5ff';
+          sCtx.lineWidth = 3;
+          sCtx.beginPath();
+          sCtx.moveTo(lx - 14, ly - s * 3.5);
+          sCtx.lineTo(lx, ly);
+          sCtx.stroke();
+        }
+        // Enemies approaching
+        const mobs = [[365, 62, '#ff2bd6'], [392, 114, '#ffb800'], [352, 158, '#ff2bd6'], [96, 72, '#00f5ff']];
+        mobs.forEach(([mx, my, col], i) => {
+          const ox = mx + Math.sin(t * 2 + i) * 14;
+          const oy = my + Math.cos(t * 2.2 + i) * 10;
+          sCtx.fillStyle = col;
+          sCtx.shadowColor = col;
+          sCtx.shadowBlur = 12;
+          sCtx.fillRect(ox - 9, oy - 9, 18, 18);
+        });
+        // Player ship triangle
+        sCtx.save();
+        sCtx.translate(px, py);
+        sCtx.fillStyle = '#ffffff';
+        sCtx.strokeStyle = '#00f5ff';
+        sCtx.lineWidth = 2.5;
+        sCtx.shadowColor = '#00f5ff';
+        sCtx.shadowBlur = 14;
+        sCtx.beginPath();
+        sCtx.moveTo(14, 0);
+        sCtx.lineTo(-10, -10);
+        sCtx.lineTo(-5, 0);
+        sCtx.lineTo(-10, 10);
+        sCtx.closePath();
+        sCtx.fill();
+        sCtx.stroke();
+        sCtx.restore();
+        sCtx.shadowBlur = 0;
+      }
+
+      // Preview 1: Concentric rotating neon rings + bouncing orb
+      bCtx.fillStyle = '#060a1b';
+      bCtx.fillRect(0, 0, 480, 210);
+      const cx = 240;
+      const cy = 108;
+
+      ringColors.forEach((col, i) => {
+        const rad = 28 + i * 16;
+        const rot = t * (i % 2 === 0 ? 1 : -1) * (0.7 + i * 0.12) + i;
+        bCtx.save();
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, rad, rot + 0.42, rot + Math.PI * 2 - 0.42);
+        bCtx.strokeStyle = col;
+        bCtx.lineWidth = i === 0 ? 4 : 2.5;
+        bCtx.lineCap = 'round';
+        bCtx.shadowColor = col;
+        bCtx.shadowBlur = i === 0 ? 14 : 6;
+        bCtx.stroke();
+        bCtx.restore();
+      });
+
+      const orbX = cx + Math.cos(t * 3.1) * 16;
+      const orbY = cy + Math.sin(t * 4.3) * 16;
+      bCtx.save();
+      bCtx.beginPath();
+      bCtx.arc(orbX, orbY, 7, 0, Math.PI * 2);
+      bCtx.fillStyle = '#00f5ff';
+      bCtx.shadowColor = '#00f5ff';
+      bCtx.shadowBlur = 16;
+      bCtx.fill();
+      bCtx.beginPath();
+      bCtx.arc(orbX, orbY, 3.6, 0, Math.PI * 2);
+      bCtx.fillStyle = '#ffffff';
+      bCtx.fill();
+      bCtx.restore();
+
+      // Preview 2: Dynamic 4-faction pixel clash grid
+      tCtx.fillStyle = '#060a1b';
+      tCtx.fillRect(0, 0, 480, 210);
+      const cols = 16;
+      const rows = 7;
+      const cs = 24;
+      const gx = (480 - cols * cs) * 0.5;
+      const gy = (210 - rows * cs) * 0.5;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const wave = Math.sin(t * 1.8 + c * 0.45 - r * 0.6);
+          const fIdx =
+            (r + wave * 0.85 < rows * 0.5 ? 0 : 2) +
+            (c + Math.cos(t * 1.4 + r * 0.5) * 1.1 < cols * 0.5 ? 0 : 1);
+          const x = gx + c * cs + 1.5;
+          const y = gy + r * cs + 1.5;
+          tCtx.fillStyle = factionFills[fIdx];
+          tCtx.fillRect(x, y, cs - 3, cs - 3);
+          tCtx.strokeStyle = factionColors[fIdx];
+          tCtx.globalAlpha = 0.45;
+          tCtx.strokeRect(x, y, cs - 3, cs - 3);
+          tCtx.globalAlpha = 1;
+        }
+      }
+
+      // 4 bouncing preview bolts
+      for (let i = 0; i < 4; i++) {
+        const px = gx + ((Math.sin(t * (1.7 + i * 0.3) + i * 2) * 0.44 + 0.5) * cols * cs);
+        const py = gy + ((Math.cos(t * (1.5 + i * 0.25) + i * 1.4) * 0.42 + 0.5) * rows * cs);
+        tCtx.save();
+        tCtx.beginPath();
+        tCtx.arc(px, py, 5.5, 0, Math.PI * 2);
+        tCtx.fillStyle = factionColors[i];
+        tCtx.shadowColor = factionColors[i];
+        tCtx.shadowBlur = 12;
+        tCtx.fill();
+        tCtx.beginPath();
+        tCtx.arc(px, py, 2.8, 0, Math.PI * 2);
+        tCtx.fillStyle = '#ffffff';
+        tCtx.fill();
+        tCtx.restore();
+      }
+
+      window.requestAnimationFrame(drawPreviews);
+    }
+
+    window.requestAnimationFrame(drawPreviews);
+
+    // Hydrate latest YouTube episodes from episodes.json if published
+    fetch('./episodes.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((feed) => {
+        if (!feed || !Array.isArray(feed.episodes) || !feed.episodes.length) return;
+        const section = document.getElementById('episodes-section');
+        const list = document.getElementById('episodes-list');
+        section.style.display = 'block';
+        list.innerHTML = feed.episodes.slice(0, 8).map((ep) => `
+          <div style="padding:14px 16px;border-radius:14px;background:rgba(10,16,38,0.82);border:1px solid rgba(0,245,255,0.22);display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#7ef9ff;font-weight:700;letter-spacing:0.06em;">
+              <span>${ep.episodeId.toUpperCase()}</span>
+              <span>SEED #${ep.seed}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#ffffff;line-height:1.35;">${ep.title || ep.gameName}</div>
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+              <a href="${ep.playPath}" style="padding:6px 12px;border-radius:8px;background:linear-gradient(90deg,#00d4ff,#ff2bd6);color:#050712;font-weight:800;font-size:12px;text-decoration:none;">▶ Play Seed</a>
+              ${ep.youtubeUrl ? `<a href="${ep.youtubeUrl}" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);color:#d9e6ff;font-size:12px;text-decoration:none;">Watch Video</a>` : ''}
+              ${ep.shortsUrl ? `<a href="${ep.shortsUrl}" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,43,214,0.38);color:#ff9ae9;font-size:12px;text-decoration:none;">Shorts</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
